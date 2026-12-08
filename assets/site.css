@@ -434,3 +434,7 @@ table.t td{padding:6px 10px 6px 0}
 .card .im{aspect-ratio:2.6/1}
 .specs dt{padding-right:1.25rem}
 .row2 .specs dt{padding-right:1.25rem}
+
+.side .st.wide{grid-column:1/-1}
+.side .st.wide img{aspect-ratio:auto!important;height:auto!important;object-fit:contain!important;background:#0e0e10}
+.side .st.wide .zoom{aspect-ratio:auto}
