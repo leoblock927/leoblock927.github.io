@@ -1,6 +1,6 @@
 :root{
   --bg:#000;--fg:#f2f2f2;--dim:rgba(242,242,242,.6);--faint:rgba(242,242,242,.3);--line:rgba(242,242,242,.16);
-  --orange:#ff4f00;--pink:#de3cb3;--purple:#af73ff;--blue:#2bace2;--amber:#ff7a33;
+  --orange:#ff4f00;--pink:#de3cb3;--purple:#af73ff;--blue:#2bace2;--amber:#ff7a33;--green:#3ad08a;
   --display:"Archivo","Arial Black",sans-serif;--sans:"Inter","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
   --g:10px;--hh:88px;--bar:56px;--ease:cubic-bezier(.77,0,.175,1);
   --c:var(--orange);
@@ -432,3 +432,5 @@ table.t td{padding:6px 10px 6px 0}
 .band{height:min(42vh,420px)}
 .band svg{width:min(820px,86%)}
 .card .im{aspect-ratio:2.6/1}
+.specs dt{padding-right:1.25rem}
+.row2 .specs dt{padding-right:1.25rem}
