@@ -438,3 +438,12 @@ table.t td{padding:6px 10px 6px 0}
 .side .st.wide{grid-column:1/-1}
 .side .st.wide img{aspect-ratio:auto!important;height:auto!important;object-fit:contain!important;background:#0e0e10}
 .side .st.wide .zoom{aspect-ratio:auto}
+
+.side{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+.side .st{grid-column:span 2}
+.side .st.two{grid-column:span 4}
+.side .st.wide{grid-column:1/-1}
+.side .st.wide.half{grid-column:span 3}
+.side .sfig{grid-column:1/-1}
+@media (min-width:900px){.row2{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}}
+.side .st.two{grid-column:span 3}
