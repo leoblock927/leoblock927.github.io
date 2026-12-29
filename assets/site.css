@@ -1,6 +1,6 @@
 :root{
-  --bg:#16191d;--panel:#1e2228;--fg:#e3e7eb;--dim:#a2abb4;--faint:#59626b;--line:rgba(227,231,235,.12);
-  --c:#8db9d6;--orange:var(--c);--pink:var(--c);--purple:var(--c);--blue:var(--c);--amber:var(--c);--green:var(--c);
+  --bg:#0c1116;--panel:rgba(148,190,220,.09);--solid:#18222b;--fg:#edf1f4;--dim:#a9b5bf;--faint:#64727e;--line:rgba(200,225,240,.15);
+  --orange:#ff7d45;--pink:#e873c4;--purple:#b48cff;--blue:#4fb9ea;--amber:#ffae5c;--green:#4fd69c;--c:var(--blue);
   --display:"Archivo","Helvetica Neue",Arial,sans-serif;--sans:"Inter","Helvetica Neue",Arial,sans-serif;--mono:var(--sans);
   --g:max(20px,calc((100vw - 1160px)/2));--gap:24px;--hh:88px;--bar:56px;--ease:cubic-bezier(.77,0,.175,1);
 }
@@ -539,7 +539,7 @@ body{font-weight:400;font-size:1.0625rem;line-height:1.65}
 .more[open] summary::after{content:" \2212"}
 
 /* project pages */
-.proj{font-size:1.0625rem;line-height:1.65}
+.proj{font-size:1.0625rem;position:relative;line-height:1.65}
 .phero{align-items:center;gap:clamp(24px,4vw,56px);padding-top:clamp(16px,2vw,28px)}
 .phero .h1{margin-top:0}
 .phero .cover,.st .zoom{border-radius:10px;background:var(--panel)}
@@ -592,3 +592,40 @@ table.t th{border-bottom-color:var(--line)}
 .navcol ul{position:absolute;left:0;top:100%;padding:12px 16px 14px;border-radius:10px;background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.35);visibility:hidden;opacity:0;transition:opacity .15s}
 .navcol:hover ul,.navcol:focus-within ul{visibility:visible;opacity:1}
 .side:has(.st:nth-child(6)) .st:not(.wide):not(.two){grid-column:span 2}
+
+/* ===== color pass: project colors, gradients and glass over the calm layout ===== */
+html{background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(60vw 60vh at 88% -8%,rgba(43,172,226,.26),transparent 70%),
+  radial-gradient(55vw 55vh at 0% 38%,rgba(175,115,255,.13),transparent 70%),
+  linear-gradient(180deg,#0c1116 45%,#0a2530 78%,#0c4a4e 100%)}
+.proj::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--hh));height:860px;z-index:-1;pointer-events:none;background:radial-gradient(70% 100% at 15% 0%,color-mix(in srgb,var(--c) 24%,transparent),transparent 72%)}
+.h1,.h2,.wm,.bh,.stats b,.next .nt{font-stretch:118%!important;font-weight:700!important}
+.intro .h1{background:linear-gradient(95deg,#fff 25%,#8fd6f5 65%,#6fe0b4);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content;padding-bottom:.08em}
+
+/* glass */
+.pill,.pill:hover,.pill:focus-within{background:rgba(20,34,46,.5);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line)}
+.navcol ul{background:rgba(18,30,40,.985);border:1px solid var(--line)}
+.hdr::before{background:rgba(12,17,22,.6)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+.mmenu{background:linear-gradient(180deg,#0c1116 40%,#0b3a44)!important}
+.fig,.m3,.phero .stats div{border:1px solid var(--line)}
+.fig{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 13%,transparent),var(--panel) 60%)}
+.fig .box{fill:rgba(10,18,24,.6)}
+
+/* project cards */
+.pjv{border:1px solid var(--line);background:linear-gradient(165deg,rgba(255,255,255,.03) 20%,color-mix(in srgb,var(--c) 34%,transparent) 115%),rgba(20,32,42,.55);transition:border-color .2s}
+.pj:hover .pjv{border-color:var(--c)}
+.pj h2::before{content:"";display:block;width:36px;height:3px;border-radius:2px;margin-bottom:10px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 25%,transparent))}
+
+/* project pages */
+.phero .stats div{padding:12px 14px;border-radius:10px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 16%,transparent),var(--panel) 75%)}
+.phero .stats{gap:12px}
+.phero .stats b{color:var(--c)}
+.m3{background:radial-gradient(80% 100% at 50% 115%,color-mix(in srgb,var(--c) 34%,transparent),transparent 75%),rgba(20,32,42,.5)}
+.m3b button,.m3go span{background:rgba(12,17,22,.66)}
+.m3.full{background-color:var(--bg)}
+.row2 .bh::before,.sec .h2::before{content:"";display:block;width:44px;height:3px;border-radius:2px;margin-bottom:12px;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 20%,transparent))}
+.next{border-top-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.next .nt,.next:hover .nt{color:var(--c)}
+.foot,.proj ~ .foot{background:linear-gradient(180deg,transparent,rgba(58,208,138,.2));--c:#8fe3c2}
+@media (max-width:640px){.phero .stats{gap:8px}.phero .stats div{padding:10px}}
