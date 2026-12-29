@@ -51,4 +51,40 @@
     });
     f.querySelector('.m3v').appendChild(go);
   });
+
+  // front page models: 36 ready-made pictures per turn, so dragging never needs the graphics card
+  document.querySelectorAll('.spin').forEach(function(b){
+    var N = 36, cols = 6, f = 0, from = 0, x0 = 0, down = false, moved = false, fr = null, asked = false;
+    function load(){
+      if (asked) return; asked = true;
+      var im = new Image();
+      im.onload = function(){ fr = document.createElement('div'); fr.className = 'fr'; fr.style.backgroundImage = 'url("' + im.src + '")'; b.appendChild(fr); show(); };
+      im.onerror = function(){ asked = false; };
+      im.src = b.dataset.sheet;
+    }
+    function show(){
+      var i = ((Math.round(f) % N) + N) % N;
+      b.setAttribute('aria-valuenow', i * 360 / N);
+      if (!fr) return;
+      fr.style.backgroundPosition = (i % cols) * 100 / (cols - 1) + '% ' + Math.floor(i / cols) * 100 / (N / cols - 1) + '%';
+      b.classList.toggle('on', moved || i !== 0);
+    }
+    b.tabIndex = 0; b.setAttribute('role', 'slider'); b.setAttribute('aria-label', 'Turn the ' + b.dataset.label + ' model');
+    b.setAttribute('aria-valuemin', 0); b.setAttribute('aria-valuemax', 350); b.setAttribute('aria-valuenow', 0);
+    b.addEventListener('pointerenter', load); b.addEventListener('focus', load);
+    b.addEventListener('pointerdown', function(e){ if (e.button) return; load(); down = true; moved = false; x0 = e.clientX; from = f; b.setPointerCapture(e.pointerId); });
+    b.addEventListener('pointermove', function(e){
+      if (!down) return; var d = e.clientX - x0;
+      if (Math.abs(d) > 5) moved = true;
+      if (moved) { f = from - d * N / b.clientWidth; show(); }
+    });
+    b.addEventListener('pointerup', function(){ down = false; });
+    b.addEventListener('pointercancel', function(){ down = false; });
+    b.addEventListener('dragstart', function(e){ e.preventDefault(); });
+    b.addEventListener('click', function(){ if (!moved) location.href = b.dataset.href; });
+    b.addEventListener('keydown', function(e){
+      if (e.key === 'ArrowLeft') f += 1; else if (e.key === 'ArrowRight') f -= 1; else if (e.key === 'Enter') { location.href = b.dataset.href; return; } else return;
+      e.preventDefault(); moved = true; show();
+    });
+  });
 })();
