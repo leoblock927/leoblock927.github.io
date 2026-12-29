@@ -148,16 +148,19 @@ a:hover > .chev,.pj:hover .chev{translate:4px 0}
 
 /* timeline */
 .tl{padding:clamp(36px,4vw,60px) var(--g)}
-.tl ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.tl ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr))}
 .tl li{position:relative;padding:28px 20px 0 0}
 .tl li::before{content:"";position:absolute;left:0;right:0;top:5px;height:1px;background:var(--c)}
 .tl li::after{content:"";position:absolute;left:0;top:0;width:11px;height:11px;background:var(--c)}
-.tl .now::before{background:linear-gradient(90deg,var(--c),transparent)}
+.tl li:last-child::before{background:linear-gradient(90deg,var(--c),transparent)}
+.tl .now:not(:last-child)::before,.tl .todo::before{background:repeating-linear-gradient(90deg,var(--c) 0 5px,transparent 5px 11px)}
+.tl .todo:last-child::before{display:none}
+.tl .todo::after{background:var(--bg);border:1px solid var(--c)}
 .tl .now::after{background:var(--bg);border:2px solid var(--c)}
 .tl p{margin:0;font-size:.98rem;line-height:1.45;color:var(--dim)}
 .tl .when{padding:0;font-size:.82rem}
 .tl h2{margin:8px 0 6px;font-size:1.2rem;font-weight:500;letter-spacing:-.02em;line-height:1.2}
-@media (max-width:1100px){.tl ol{grid-template-columns:minmax(0,1fr)}.tl li{padding:0 0 26px 30px}.tl li:last-child{padding-bottom:0}.tl li::before{left:5px;right:auto;top:5px;bottom:-5px;width:1px;height:auto}.tl .now::before{display:none}.tl .when{line-height:11px}}
+@media (max-width:1100px){.tl ol{grid-template-columns:minmax(0,1fr)}.tl li{padding:0 0 26px 30px}.tl li:last-child{padding-bottom:0}.tl li::before{left:5px;right:auto;top:5px;bottom:-5px;width:1px;height:auto}.tl li:last-child::before{display:none}.tl .now:not(:last-child)::before,.tl .todo::before{background:repeating-linear-gradient(180deg,var(--c) 0 5px,transparent 5px 11px)}.tl .when{line-height:11px}}
 
 /* 3D model */
 .m3{position:relative;margin:0;background:radial-gradient(70% 90% at 50% 105%,color-mix(in srgb,var(--c) 24%,transparent),transparent 75%),#fcfbf6;scroll-margin-top:0}
