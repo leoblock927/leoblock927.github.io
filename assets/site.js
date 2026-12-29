@@ -18,35 +18,6 @@
     a.addEventListener('click', function(){ a.blur(); });
   });
 
-  // accordion with image swap and per-project photo strip
-  document.querySelectorAll('[data-acc]').forEach(function(acc){
-    var items = [].slice.call(acc.querySelectorAll('.item'));
-    var media = [].slice.call(acc.querySelectorAll('.stage > *'));
-    var sel = items.map(function(){ return 0; });
-    function paint(i){
-      media.forEach(function(m){ m.classList.toggle('on', +m.dataset.i === i && +m.dataset.k === sel[i]); });
-      var it = items[i];
-      if (it) it.querySelectorAll('.thumb').forEach(function(t){ t.classList.toggle('sel', +t.dataset.k === sel[i]); });
-    }
-    function openIdx(){ return items.findIndex(function(it){ return it.classList.contains('open'); }); }
-    function show(i){
-      items.forEach(function(it, j){
-        var on = j === i;
-        it.classList.toggle('open', on);
-        it.querySelector('.hd').setAttribute('aria-expanded', on ? 'true' : 'false');
-      });
-      paint(i < 0 ? 0 : i);
-    }
-    items.forEach(function(it, i){
-      it.querySelector('.hd').addEventListener('click', function(){ show(it.classList.contains('open') ? -1 : i); });
-      it.querySelectorAll('.thumb').forEach(function(t){
-        t.addEventListener('click', function(){ sel[i] = +t.dataset.k; paint(i); });
-      });
-      it.addEventListener('mouseenter', function(){ if (openIdx() < 0) paint(i); });
-    });
-    acc.addEventListener('mouseleave', function(){ var o = openIdx(); paint(o < 0 ? 0 : o); });
-  });
-
   // diagrams send a pulse once when they scroll into view
   if ('IntersectionObserver' in window && !reduce) {
     var io = new IntersectionObserver(function(es){
