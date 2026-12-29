@@ -26,6 +26,20 @@
     document.querySelectorAll('.fig').forEach(function(f){ io.observe(f); });
   }
 
+  // about statement: the words fill in as the page scrolls past
+  var say = document.querySelector('.say');
+  if (say && !reduce) {
+    say.innerHTML = say.textContent.split(' ').map(function(w){ return '<span>' + w + '</span>'; }).join(' ');
+    var words = say.children, busy = false;
+    var fill = function(){
+      busy = false;
+      var r = say.getBoundingClientRect(), k = (innerHeight * .92 - r.top) / (innerHeight * .5);
+      for (var i = 0; i < words.length; i++) words[i].classList.toggle('off', i / words.length >= k);
+    };
+    addEventListener('scroll', function(){ if (!busy) { busy = true; requestAnimationFrame(fill); } }, {passive: true});
+    addEventListener('resize', fill); fill();
+  }
+
   // lightbox
   var lb = document.getElementById('lb');
   if (lb) {
