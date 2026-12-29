@@ -6,4 +6,6 @@
     npm run build                              # rebuild the viewer
     node optimize.mjs in.glb out.glb [texSize] # compress a model for the site
 
-A page adds a model with `<figure class="m3" data-src="…glb" data-view='{…}'>`. The view options are camera angle (`view`), `fit`, `hidden`, `explode`, `rotor` and `glow`, all read in `viewer.js`. `assets/site.js` shows the still picture first and loads the viewer on click; bump `?v=` there after a rebuild.
+A page adds a model with an element that has `data-src="…glb"` and `data-view='{…}'`. The view options are camera angle (`view`), `fit`, `frame`, `hidden`, `explode`, `rotor` and `glow`, all read in `viewer.js`. `assets/site.js` shows the still picture first and swaps in the live model when it comes near the screen; bump `?v=` there after a rebuild.
+
+The front page uses `smb-card.glb`, the same board with smaller textures (`node optimize.mjs smb.glb smb-card.glb 1024`).

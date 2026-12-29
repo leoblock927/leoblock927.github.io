@@ -54,51 +54,32 @@
     lb.addEventListener('click', function(e){ if (e.target === lb) lb.close(); });
   }
 
-  // 3D models: a still picture until someone asks for the live one
-  document.querySelectorAll('.m3').forEach(function(f){
-    var go = document.createElement('button'), msg = f.querySelector('.m3s');
-    go.type = 'button'; go.className = 'm3go'; go.innerHTML = '<span>View in 3D</span>';
-    go.setAttribute('aria-label', 'View in 3D: ' + f.dataset.label);
-    go.addEventListener('click', function(){
-      go.remove(); msg.textContent = 'Loading 3D model\u2026';
-      import('./3d/viewer.js?v=2').then(function(v){ v.start(f); }, function(){ msg.textContent = "The 3D model couldn't load. Reload the page to try again."; });
-    });
-    f.querySelector('.m3v').appendChild(go);
+  // 3D models: a picture shows first and the live model takes its place when it's loaded.
+  // The one on screen (or under the pointer) loads first, one at a time. Nothing draws while it sits still.
+  var q = [].slice.call(document.querySelectorAll('[data-src]')), busy3d = false, near = [];
+  function next3d(){
+    if (busy3d || !near.length) return;
+    var f = near.shift(); busy3d = true;
+    q.splice(q.indexOf(f), 1);
+    var go = function(){ busy3d = false; next3d(); };
+    import('./3d/viewer.js?v=3').then(function(v){ return v.start(f); }).then(go, function(){ f.classList.add('err'); go(); });
+  }
+  function want(f, first){
+    if (q.indexOf(f) < 0) return;
+    var i = near.indexOf(f);
+    if (i >= 0) { if (!first) return; near.splice(i, 1); }
+    near[first ? 'unshift' : 'push'](f); next3d();
+  }
+  q.slice().forEach(function(f){
+    f.addEventListener('pointerenter', function(){ want(f, true); });
+    if (f.dataset.href) f.addEventListener('click', function(e){ if (e.target.tagName !== 'CANVAS') location.href = f.dataset.href; });
   });
-
-  // front page models: 36 ready-made pictures per turn, so dragging never needs the graphics card
-  document.querySelectorAll('.spin').forEach(function(b){
-    var N = 36, cols = 6, f = 0, from = 0, x0 = 0, down = false, moved = false, fr = null, asked = false;
-    function load(){
-      if (asked) return; asked = true;
-      var im = new Image();
-      im.onload = function(){ fr = document.createElement('div'); fr.className = 'fr'; fr.style.backgroundImage = 'url("' + im.src + '")'; b.appendChild(fr); show(); };
-      im.onerror = function(){ asked = false; };
-      im.src = b.dataset.sheet;
-    }
-    function show(){
-      var i = ((Math.round(f) % N) + N) % N;
-      b.setAttribute('aria-valuenow', i * 360 / N);
-      if (!fr) return;
-      fr.style.backgroundPosition = (i % cols) * 100 / (cols - 1) + '% ' + Math.floor(i / cols) * 100 / (N / cols - 1) + '%';
-      b.classList.toggle('on', moved || i !== 0);
-    }
-    b.tabIndex = 0; b.setAttribute('role', 'slider'); b.setAttribute('aria-label', 'Turn the ' + b.dataset.label + ' model');
-    b.setAttribute('aria-valuemin', 0); b.setAttribute('aria-valuemax', 350); b.setAttribute('aria-valuenow', 0);
-    b.addEventListener('pointerenter', load); b.addEventListener('focus', load);
-    b.addEventListener('pointerdown', function(e){ if (e.button) return; load(); down = true; moved = false; x0 = e.clientX; from = f; b.setPointerCapture(e.pointerId); });
-    b.addEventListener('pointermove', function(e){
-      if (!down) return; var d = e.clientX - x0;
-      if (Math.abs(d) > 5) moved = true;
-      if (moved) { f = from - d * N / b.clientWidth; show(); }
-    });
-    b.addEventListener('pointerup', function(){ down = false; });
-    b.addEventListener('pointercancel', function(){ down = false; });
-    b.addEventListener('dragstart', function(e){ e.preventDefault(); });
-    b.addEventListener('click', function(){ if (!moved) location.href = b.dataset.href; });
-    b.addEventListener('keydown', function(e){
-      if (e.key === 'ArrowLeft') f += 1; else if (e.key === 'ArrowRight') f -= 1; else if (e.key === 'Enter') { location.href = b.dataset.href; return; } else return;
-      e.preventDefault(); moved = true; show();
-    });
-  });
+  function watch(){
+    if (!('IntersectionObserver' in window)) { q.slice().forEach(function(f){ want(f); }); return; }
+    var see = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting) { see.unobserve(e.target); want(e.target); } });
+    }, {rootMargin: '300px'});
+    q.forEach(function(f){ see.observe(f); });
+  }
+  if (document.readyState === 'complete') watch(); else addEventListener('load', watch);
 })();
