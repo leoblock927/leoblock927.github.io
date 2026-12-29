@@ -496,6 +496,6 @@ table.t td{padding:6px 10px 6px 0}
 .pj h2 a:focus-visible{outline:0}
 .pj:focus-within{outline:2px solid var(--c);outline-offset:4px}
 .pjd{margin:.3rem 0 0;font-size:.9rem;line-height:1.4;color:var(--dim)}
-@media (min-width:1001px){.pjv{max-height:max(150px,24svh)}}
+@media (min-width:1001px){.pjv{aspect-ratio:auto;height:clamp(150px,min(15.2vw,25svh),340px)}}
 @media (max-width:1000px){.pjs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.intro,.pjs{grid-template-columns:minmax(0,1fr)}.pjs{gap:26px}}
