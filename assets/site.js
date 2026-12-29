@@ -39,4 +39,16 @@
     lb.querySelector('button').addEventListener('click', function(){ lb.close(); });
     lb.addEventListener('click', function(e){ if (e.target === lb) lb.close(); });
   }
+
+  // 3D models: a still picture until someone asks for the live one
+  document.querySelectorAll('.m3').forEach(function(f){
+    var go = document.createElement('button'), msg = f.querySelector('.m3s');
+    go.type = 'button'; go.className = 'm3go'; go.innerHTML = '<span>View in 3D</span>';
+    go.setAttribute('aria-label', 'View in 3D: ' + f.dataset.label);
+    go.addEventListener('click', function(){
+      go.remove(); msg.textContent = 'Loading 3D model\u2026';
+      import('./3d/viewer.js?v=2').then(function(v){ v.start(f); }, function(){ msg.textContent = "The 3D model couldn't load. Reload the page to try again."; });
+    });
+    f.querySelector('.m3v').appendChild(go);
+  });
 })();

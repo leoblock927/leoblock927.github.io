@@ -1,5 +1,5 @@
 // Spin-and-zoom model viewer. Each <figure class="m3" data-src="x.glb"> loads
-// only when it nears the viewport, and draws only while something is moving.
+// when site.js calls start() on a click, and draws only while something is moving.
 import {
   NeutralToneMapping, AmbientLight, Box3, MeshBasicMaterial, DirectionalLight, MathUtils, PerspectiveCamera,
   PMREMGenerator, Scene, SRGBColorSpace, Vector3, WebGLRenderer
@@ -12,7 +12,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
-function start(fig) {
+export function start(fig) {
   const cfg = JSON.parse(fig.dataset.view || '{}');
   const box = fig.querySelector('.m3v');
   const msg = fig.querySelector('.m3s');
@@ -40,16 +40,15 @@ function start(fig) {
 
   const ctl = new OrbitControls(cam, cv);
   ctl.enableDamping = !calm; ctl.dampingFactor = 0.08; ctl.enablePan = false; ctl.enableZoom = false;
-  ctl.autoRotateSpeed = cfg.speed || 1.2;
   cv.style.touchAction = 'pan-y';
 
-  let slow = 0, radius = 1, home = new Vector3(), raf = 0, visible = false, last = 0, needs = true, spinning = false, spin = 0, explode = 0, explodeTo = 0, flip = null;
+  let sharp = 1.5, slow = 0, running = false, radius = 1, home = new Vector3(), raf = 0, visible = false, last = 0, needs = true, spinning = false, spin = 0, explode = 0, explodeTo = 0, flip = null;
   const parts = [], rotors = [];
 
   const kick = () => { needs = true; if (!raf && visible) raf = requestAnimationFrame(tick); };
   function size() {
     const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, sharp));
     renderer.setSize(w, h, false);
     cam.aspect = w / h; cam.updateProjectionMatrix(); kick();
   }
@@ -65,12 +64,11 @@ function start(fig) {
     else cam.position.copy(to);
     kick();
   }
-  function stopAuto() { ctl.autoRotate = false; }
   function tick(now) {
     raf = 0;
     const gap = now - last, dt = Math.min(gap / 1000 || 0, 0.05); last = now;
-    // no GPU: stop the idle spin so the page stays responsive
-    if (ctl.autoRotate && gap > 120 && gap < 2000 && ++slow > 6) stopAuto();
+    // slow graphics: draw fewer pixels so dragging stays smooth
+    if (running && gap > 40 && sharp > 1 && ++slow > 5) { sharp = 1; size(); }
     let more = false;
     if (flip) {
       flip.t = Math.min(1, calm ? 1 : flip.t + dt / 0.7);
@@ -86,15 +84,15 @@ function start(fig) {
     const target = spinning ? 9 : 0;
     if (rotors.length && (spinning || spin > 0.01)) { spin += (target - spin) * Math.min(1, dt * 1.6); rotors.forEach(r => { r.rotation.y += spin * dt; }); more = true; }
     if (ctl.update(dt)) more = true;
-    if (ctl.autoRotate) more = true;
     if (more || needs) { renderer.render(scene, cam); needs = false; }
-    if (more && visible) raf = requestAnimationFrame(tick);
+    running = more && visible;
+    if (running) raf = requestAnimationFrame(tick);
   }
   ctl.addEventListener('change', kick);
-  ctl.addEventListener('start', () => { stopAuto(); flip = null; fig.classList.add('used'); });
+  ctl.addEventListener('start', () => { flip = null; fig.classList.add('used'); });
 
   function zoom(f) {
-    stopAuto(); flip = null;
+    flip = null;
     cam.position.setLength(MathUtils.clamp(cam.position.length() * f, ctl.minDistance, ctl.maxDistance)); kick();
   }
   // plain scrolling keeps moving the page; ctrl/cmd + scroll, pinch or full screen zooms
@@ -112,17 +110,17 @@ function start(fig) {
     if (e.key === 'ArrowLeft') th -= 0.15; else if (e.key === 'ArrowRight') th += 0.15;
     else if (e.key === 'ArrowUp') ph -= 0.12; else if (e.key === 'ArrowDown') ph += 0.12;
     else if (e.key === '+' || e.key === '=') return zoom(0.88); else if (e.key === '-') return zoom(1.14); else return;
-    e.preventDefault(); stopAuto(); flip = null;
+    e.preventDefault(); flip = null;
     cam.position.setFromSphericalCoords(r, MathUtils.clamp(ph, 0.01, Math.PI - 0.01), th); kick();
   });
 
   // buttons
   const on = (sel, fn) => fig.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => fn(b)));
   const [az, el] = cfg.view || [35, 30];
-  on('[data-do=reset]', () => { stopAuto(); if (explodeTo) fig.querySelector('[data-do=explode]').click(); setView(az, el, true); });
+  on('[data-do=reset]', () => { if (explodeTo) fig.querySelector('[data-do=explode]').click(); setView(az, el, true); });
   on('[data-do=in]', () => zoom(0.8));
   on('[data-do=out]', () => zoom(1.25));
-  on('[data-angle]', b => { stopAuto(); const v = b.dataset.angle.split(',').map(Number); setView(v[0], v[1], true); });
+  on('[data-angle]', b => { const v = b.dataset.angle.split(',').map(Number); setView(v[0], v[1], true); });
   on('[data-do=run]', b => { spinning = !spinning; b.setAttribute('aria-pressed', spinning); kick(); });
   on('[data-do=explode]', b => { explodeTo = explodeTo ? 0 : 1; if (cfg.back) { flip = null; const l = cam.position.length(); flip = { from: cam.position.clone(), to: cam.position.clone().setLength(MathUtils.clamp(l * (explodeTo ? cfg.back : 1 / cfg.back), ctl.minDistance, ctl.maxDistance)), t: 0 }; } b.setAttribute('aria-pressed', !!explodeTo); kick(); });
   on('[data-hide]', b => {
@@ -154,7 +152,7 @@ function start(fig) {
     (cfg.rotor || []).forEach(n => { const o = m.getObjectByName(n); if (o) rotors.push(o); });
     cam.near = radius / 50; cam.far = radius * 40; size();
     ctl.minDistance = radius * 0.6; ctl.maxDistance = fit() * 2.2;
-    setView(az, el); ctl.autoRotate = !calm;
+    setView(az, el);
     box.appendChild(cv); fig.classList.add('ready'); if (msg) msg.textContent = '';
     
     new ResizeObserver(size).observe(box);
@@ -163,9 +161,3 @@ function start(fig) {
     fig.m3 = { cam, scene, setView, kick, ctl };
   }, undefined, fail);
 }
-
-const figs = document.querySelectorAll('.m3');
-if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); start(e.target); } }), { rootMargin: '300px' });
-  figs.forEach(f => io.observe(f));
-} else figs.forEach(start);
